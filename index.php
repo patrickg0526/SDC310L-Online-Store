@@ -16,17 +16,21 @@ $cart_actions = ['add_to_cart', 'increase', 'decrease', 'remove'];
 $page_actions = ['home', 'list_products', 'view_cart'];
 
 // Store a one-time status message to show on the next page load.
-function set_flash($message)
+// $type is 'success' (green) or 'error' (red).
+function set_flash($message, $type = 'success')
 {
-    $_SESSION['flash'] = $message;
+    $_SESSION['flash'] = ['message' => $message, 'type' => $type];
 }
 
-// Get (and clear) the one-time status message.
+// Get (and clear) the one-time status message. Returns ['message' => '', ...] if there is none.
 function get_flash()
 {
-    $message = $_SESSION['flash'] ?? '';
+    $flash = $_SESSION['flash'] ?? ['message' => '', 'type' => 'success'];
     unset($_SESSION['flash']);
-    return $message;
+    if (!is_array($flash)) {
+        $flash = ['message' => (string)$flash, 'type' => 'success'];
+    }
+    return $flash;
 }
 
 // Send the browser to another action (Post/Redirect/Get, so a refresh never repeats a change).
@@ -46,19 +50,20 @@ try {
         if ($action === 'checkout') {
             $had_items = count(get_cart_items()) > 0;
             clear_cart();
-            set_flash($had_items ? 'Thank you for your order! Your cart has been cleared.' : 'Your cart was already empty.');
+            set_flash($had_items ? 'Thank you for your order! Your cart has been cleared.' : 'Your cart was already empty.',
+                $had_items ? 'success' : 'error');
             redirect_to('list_products');
         }
 
         if (!in_array($action, $cart_actions, true)) {
-            set_flash('That action is not allowed.');
+            set_flash('That action is not allowed.', 'error');
             redirect_to('list_products');
         }
 
         $product_id = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $name       = ($product_id === false || $product_id === null) ? '' : get_product_name($product_id);
         if ($name === '') {
-            set_flash('That product could not be found.');
+            set_flash('That product could not be found.', 'error');
             redirect_to('list_products');
         }
 
@@ -88,7 +93,8 @@ try {
         $action = 'list_products';   // unknown action (or a cart change sent by GET): just show the catalog
     }
 
-    $flash = get_flash();
+    $flash      = get_flash();
+    $cart_count = get_cart_count();   // shown in the header's cart badge
 
     switch ($action) {
         case 'home':

@@ -20,9 +20,3 @@ function get_product_name($product_id)
     $name = $stmt->fetchColumn();
     return $name === false ? '' : (string)$name;
 }
-
-// READ: true if the product ID exists in the catalog.
-function product_exists($product_id)
-{
-    return get_product_name($product_id) !== '';
-}

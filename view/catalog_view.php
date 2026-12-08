@@ -1,5 +1,5 @@
 <?php
-// VIEW: product catalog. Expects $products (from the model) and $flash (status message).
+// VIEW: product catalog. Expects $products (from the model) and $flash (status message + type).
 include 'view/header.php';
 ?>
 <div class="page-heading">
@@ -7,8 +7,8 @@ include 'view/header.php';
     <a class="btn btn-secondary" href="index.php?action=view_cart">View Cart &rarr;</a>
 </div>
 
-<?php if ($flash !== '') : ?>
-    <div class="notice notice-success"><?php echo e($flash); ?></div>
+<?php if ($flash['message'] !== '') : ?>
+    <div class="notice notice-<?php echo $flash['type'] === 'error' ? 'error' : 'success'; ?>"><?php echo e($flash['message']); ?></div>
 <?php endif; ?>
 
 <table class="data-table">

@@ -72,6 +72,12 @@ function calculate_totals(array $items)
     ];
 }
 
+// READ: total number of items in the cart (used for the cart badge in the header).
+function get_cart_count()
+{
+    return (int)get_db()->query('SELECT COALESCE(SUM(quantity), 0) FROM cart')->fetchColumn();
+}
+
 // DELETE: check out - clear every product from the cart.
 function clear_cart()
 {

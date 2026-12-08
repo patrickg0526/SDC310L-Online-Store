@@ -1,14 +1,15 @@
 <?php
-// VIEW: shopping cart. Expects $items and $totals (both from the model) and $flash.
+// VIEW: shopping cart. Expects $items and $totals (both from the model) and $flash (message + type).
 // The totals are calculated in the model; this view only displays them.
 include 'view/header.php';
 ?>
 <div class="page-heading">
     <h1>Shopping Cart</h1>
+    <span class="item-count"><?php echo (int)$cart_count; ?> item<?php echo $cart_count === 1 ? '' : 's'; ?></span>
 </div>
 
-<?php if ($flash !== '') : ?>
-    <div class="notice notice-success"><?php echo e($flash); ?></div>
+<?php if ($flash['message'] !== '') : ?>
+    <div class="notice notice-<?php echo $flash['type'] === 'error' ? 'error' : 'success'; ?>"><?php echo e($flash['message']); ?></div>
 <?php endif; ?>
 
 <table class="data-table">
